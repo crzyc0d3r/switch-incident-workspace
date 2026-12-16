@@ -9,23 +9,7 @@ There are two execution modes:
 - **Offline replay** runs deterministic Python simulation with no model, Docker, credentials, network requests or live messaging. Role handoffs are scripted events. It does not impersonate a live AI investigation.
 - **Live local Switch workspace** uses the real upstream Docker stack, Mattermost and four provider-backed agents. The supplied templates use Switch's version 2 schema. The Scenario Manager calls the real `create_room_from_yaml` operation to create the two incident rooms, follows their links and consolidates findings. This mode requires Docker and an installed, authenticated provider such as Codex, Claude Code or OpenCode.
 
-```mermaid
-flowchart TD
-    Human[Human context in Mattermost] --> Control[Control room: Scenario Manager]
-    Control -->|creates and links| Inference[INC-101: inference HTTP 500]
-    Control -->|creates and links| Training[INC-102: frozen training]
-    Inference <-->|two directed Switch room links| Training
-    Engineer[Software Engineer: reproduce] --> Inference
-    Engineer --> Training
-    Architect[Architect: compare dependencies] --> Inference
-    Architect --> Training
-    QA[QA: config rollback and image controls] --> Inference
-    QA --> Training
-    Inference --> RCA[Consolidated RCA in control room]
-    Training --> RCA
-    Config[Shared cfg-184: malformed feature-store host] -.-> Inference
-    Config -.-> Training
-```
+![Switch incident workspace · Architecture and data flow](docs/architecture.svg)
 
 ## Quick start: offline replay
 
@@ -33,7 +17,7 @@ Python 3.12 or newer is required; the project was exercised with Python 3.13.9.
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python workspace.py replay --out reports
 python -m unittest discover -s tests -v
@@ -113,7 +97,7 @@ Relevant upstream contracts:
 - [Agent operation discovery and invocation](https://github.com/sandbox-quantum/switch/blob/98bac5db930321111637cfde43df8296e2e328fe/docs/official/internals/agent-protocol.md) and [operation implementations](https://github.com/sandbox-quantum/switch/blob/98bac5db930321111637cfde43df8296e2e328fe/core/switch_core/bridges/agent/operations/definitions.py).
 - [Standalone Compose contract](https://github.com/sandbox-quantum/switch/blob/98bac5db930321111637cfde43df8296e2e328fe/deploy/local/standalone-docker-compose.yml), [source-build override](https://github.com/sandbox-quantum/switch/blob/98bac5db930321111637cfde43df8296e2e328fe/deploy/local/standalone-docker-compose.build.yml), and [Mattermost integration](https://github.com/sandbox-quantum/switch/blob/98bac5db930321111637cfde43df8296e2e328fe/docs/official/deploy/messaging-apps/mattermost.md).
 
-## CODE MAP
+## Code map
 
 | File | Responsibility and connection |
 | --- | --- |
